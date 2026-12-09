@@ -5,9 +5,17 @@ description: Create or edit notes in the user's Obsidian vault. Use this skill w
 
 # Obsidian Note Creator
 
-The Obsidian vault path is defined by the `OBSIDIAN_VAULT_PATH` environment variable. Before doing anything, read this variable to locate the vault. If it is not set, ask the user to set it.
-
 This is an Obsidian vault — a personal knowledge management system using markdown files. Create or edit notes directly in the vault, respecting its conventions.
+
+## Locating the Vault
+
+Before doing anything, find the vault's absolute path:
+
+1. If the mnemolith `vault_path` tool is available, call it.
+2. Otherwise, read the `OBSIDIAN_VAULT_PATH` environment variable from a shell on the user's machine.
+3. If neither gives a path, ask the user for it.
+
+Read and write notes with whatever file tools reach the user's machine: the Read, Write and Edit tools in Claude Code, the Filesystem extension in Claude Desktop. A sandbox that runs elsewhere (such as code execution on claude.ai) cannot see the vault. If no tool can reach the vault, say so and give the note's text in the reply instead of writing it somewhere else.
 
 ## Structure
 
@@ -54,7 +62,7 @@ Only use `[[wiki-links]]` for actual notes in this vault:
 
 ## Resolving Wiki-Links
 
-Wiki-links are vault-wide references, not path-based. When encountering `[[Note Name]]`, do NOT assume the target is in the same directory — Obsidian searches the entire vault. To find a link target, search the vault: `find "$OBSIDIAN_VAULT_PATH" -name '*Note Name*.md' -not -path '*/.obsidian/*'`
+Wiki-links are vault-wide references, not path-based. When encountering `[[Note Name]]`, do NOT assume the target is in the same directory — Obsidian searches the entire vault. To find a link target, search the vault by filename, skipping `.obsidian/`: with a shell, `find "<vault>" -name '*Note Name*.md' -not -path '*/.obsidian/*'`; without one, the file tools' search (the Filesystem extension has one). The mnemolith `search` tool finds notes by content, which helps when the exact name is unknown.
 
 ## Working with Notes
 

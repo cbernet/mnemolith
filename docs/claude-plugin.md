@@ -7,7 +7,7 @@ Mnemolith gives Claude access to your personal knowledge base through an MCP ser
 | Vault search | Yes | Yes |
 | On-demand indexing | Yes | Yes |
 | PostgreSQL tools | Yes | Yes |
-| Note creation/editing | No | Yes |
+| Note creation/editing | In Claude Desktop, [with two extra steps](#creating-notes-in-claude-desktop) | Yes |
 | Works in Claude Desktop | Yes | No |
 | Works in Claude Code | Yes | Yes |
 | Setup | Manual MCP config | `claude plugin install` |
@@ -140,6 +140,20 @@ Add the following to your MCP configuration file:
 ```
 
 Replace `/absolute/path/to/mnemolith` with the actual path to your mnemolith clone. Restart Claude Desktop after editing the config.
+
+### Creating notes in Claude Desktop
+
+Claude Desktop doesn't load Claude Code plugins, so the `obsidian-notes` skill needs two extra steps:
+
+1. In Claude Desktop, go to Settings > Extensions, install the **Filesystem** extension and add your vault folder to its allowed directories. That lets Claude read and write notes.
+2. Zip the skill and upload it to your Claude account (Customize > Skills):
+
+   ```bash
+   cd /absolute/path/to/mnemolith/skills
+   zip -r ~/Downloads/obsidian-notes.zip obsidian-notes
+   ```
+
+The skill finds the vault through the MCP server's `vault_path` tool. The upload is a copy: upload it again after the skill changes. Notes can only be written from the Desktop app on the machine that runs the MCP server, not from claude.ai in a browser.
 
 ### Claude Code
 
